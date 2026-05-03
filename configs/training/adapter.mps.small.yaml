@@ -1,0 +1,29 @@
+# Adapter fine-tuning — small preset for M4 Max experiments
+# Start here before trying balanced or full fine-tune
+training_type: adapter
+device: mps
+mps_fallback: true
+
+batch_size: 4
+gradient_accumulation_steps: 4   # effective batch = 16
+learning_rate: 1.0e-4
+num_epochs: 10
+warmup_steps: 50
+max_grad_norm: 1.0
+
+save_checkpoint_every_n_steps: 100
+generate_samples_per_checkpoint: 3
+eval_prompt_suite: packages/evaluation/prompt_suite.py
+
+dataloader:
+  num_workers: 4
+  pin_memory: false    # [HARD] false for MPS
+
+logging:
+  tensorboard: true
+  log_dir: artifacts/logs/
+  sample_dir: artifacts/samples/
+  checkpoint_dir: artifacts/checkpoints/
+
+# [HARD] Never accept checkpoint automatically — always write eval report
+auto_accept_checkpoint: false

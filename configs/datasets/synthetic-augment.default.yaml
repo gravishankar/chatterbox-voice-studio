@@ -1,0 +1,27 @@
+# Synthetic augmentation config
+# [HARD] augmentation only — max 25% of any training manifest
+dataset_name: pip_synthetic_aug_v1
+input_dir: data/synthetic/pip_aug_v1
+output_manifest: data/processed/manifests/pip_synthetic_aug_v1.jsonl
+
+speaker_id: pip_v1
+speaker_type: target_voice
+source_type: synthetic
+source_name: synthetic_augmentation
+license_type: consented_private
+consent_verified: false
+
+max_mix_ratio: 0.25         # [HARD] enforced in datasource_policy.py
+allow_as_only_identity_source: false  # [HARD]
+require_reason_tag: true
+
+allowed_reason_tags:
+  - rare_word
+  - math_term
+  - phoneme_gap
+  - number_pattern
+  - encouragement_variant
+
+tags:
+  - synthetic
+  - augmentation

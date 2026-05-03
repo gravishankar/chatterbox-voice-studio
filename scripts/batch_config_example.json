@@ -1,0 +1,26 @@
+{
+  "voice_profile": "voices/examples/guide.yaml",
+  "output_dir": "output/batch_example/",
+  "lines": [
+    {
+      "line_id": "intro_01",
+      "text": "Welcome! Today we're going to explore something fascinating.",
+      "emotion_exaggeration": 0.55
+    },
+    {
+      "line_id": "lesson_01",
+      "text": "Let's start with a question. Why do you think the sky is blue?",
+      "emotion_exaggeration": 0.50
+    },
+    {
+      "line_id": "encourage_01",
+      "text": "Great thinking! You're asking exactly the right questions.",
+      "emotion_exaggeration": 0.60
+    },
+    {
+      "line_id": "closing_01",
+      "text": "See you next time. Keep wondering.",
+      "emotion_exaggeration": 0.45
+    }
+  ]
+}

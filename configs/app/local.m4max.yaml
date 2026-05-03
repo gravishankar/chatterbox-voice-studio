@@ -1,0 +1,24 @@
+# Runtime config for Apple Silicon M4 Max
+# Reference machine: MacBook Pro M4 Max 128GB
+
+device: mps
+pytorch_mps_fallback: true
+
+chatterbox:
+  emotion_exaggeration: 0.5   # default — warm, not robotic, not theatrical
+  cfg_weight: 0.5
+  sample_rate: 24000
+
+pip_voice:
+  profile_id: pip_v1
+  character_id: pip_v1
+  reference_audio_dir: data/raw/target_voice/pip_v1/session_01
+  emotion_ranges:
+    warm_narration:   [0.45, 0.55]
+    encouragement:    [0.55, 0.65]
+    wondering:        [0.50, 0.60]
+    max_allowed:      0.75    # [HARD] never exceed without human approval
+
+pipeline_manifest: data/registry/pipeline_manifest.json
+studio_port: 7860
+log_level: INFO

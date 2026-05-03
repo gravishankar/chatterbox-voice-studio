@@ -1,0 +1,23 @@
+# LibriTTS support data config
+# [HARD] support_only — NEVER use as target_voice identity source
+dataset_name: libritts_support_v1
+input_dir: data/raw/opensource/libritts
+output_manifest: data/processed/manifests/libritts_support_v1.jsonl
+
+speaker_type: multi_speaker   # [HARD] NEVER target_voice
+source_type: opensource
+source_name: LibriTTS
+license_type: cc_by_4
+consent_verified: false
+
+for_use: support_only
+allow_as_target_voice: false  # [HARD] enforced in datasource_policy.py
+record_attribution: true
+
+target_sample_rate: 24000
+target_channels: 1
+
+tags:
+  - opensource
+  - support_data
+  - tts_corpus

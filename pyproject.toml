@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "chatterbox-voice-studio"
+version = "0.1.0"
+description = "Local-first voice fine-tuning studio for Apple Silicon — built for Chatterbox TTS"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+  {name = "MindSpark LLC", email = "hello@mindspark.ai"}
+]
+keywords = ["tts", "voice-cloning", "apple-silicon", "mps", "chatterbox", "edtech"]
+
+dependencies = [
+  "torch>=2.3.0",
+  "torchaudio>=2.3.0",
+  "transformers>=4.40.0",
+  "accelerate>=0.30.0",
+  "pydantic>=2.6.0",
+  "gradio>=4.20.0",
+  "whisperx>=3.1.0",
+  "silero-vad",
+  "tqdm>=4.66.0",
+  "pyyaml>=6.0.1",
+  "tensorboard>=2.16.0",
+  "soundfile>=0.12.1",
+  "librosa>=0.10.1",
+  "numpy>=1.26.0",
+  "pandas>=2.2.0",
+  "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-cov>=5.0.0",
+  "ruff>=0.4.0",
+  "mypy>=1.10.0",
+]
+
+[project.scripts]
+cvs-import   = "packages.cli.import_audio:main"
+cvs-prepare  = "packages.cli.prepare_dataset:main"
+cvs-train    = "packages.cli.train_voice:main"
+cvs-eval     = "packages.cli.eval_voice:main"
+cvs-export   = "packages.cli.export_voice:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

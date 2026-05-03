@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "known_licenses": {
+    "consented_private": {
+      "description": "Recorded audio with explicit consent from speaker",
+      "trainable": true,
+      "identity_eligible": true,
+      "requires_consent_doc": true
+    },
+    "cc_by_4": {
+      "description": "Creative Commons Attribution 4.0 — LibriTTS and similar",
+      "trainable": true,
+      "identity_eligible": false,
+      "use": "support_data_only",
+      "attribution_required": true
+    },
+    "cc0": {
+      "description": "Creative Commons Zero — use with caution for voice cloning",
+      "trainable": true,
+      "identity_eligible": false,
+      "use": "support_data_only",
+      "notes": "CC0 does not resolve ethical cloning concerns. Human review required."
+    },
+    "restricted": {
+      "description": "License unclear or restrictive — NOT trainable",
+      "trainable": false,
+      "identity_eligible": false
+    },
+    "unknown": {
+      "description": "Provenance unknown — NOT trainable",
+      "trainable": false,
+      "identity_eligible": false
+    }
+  }
+}

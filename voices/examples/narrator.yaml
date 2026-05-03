@@ -1,0 +1,17 @@
+# Narrator voice — neutral, clear, measured
+# Best for: audiobooks, explainers, documentation, slide narration
+# Zero-shot: no fine-tuning required
+
+profile_id: narrator_neutral_v1
+description: "Neutral American English narrator. Clear, measured, professional."
+style_tags: [neutral, clear, measured, professional]
+best_for: [audiobooks, explainers, documentation, elearning]
+
+chatterbox:
+  emotion_exaggeration: 0.4   # calm and measured
+  cfg_weight: 0.5
+  sample_rate: 24000
+
+reference_audio: voices/examples/reference/narrator_sample.wav
+# Drop a 10-60 second WAV of your preferred narrator voice here
+# or use zero-shot with no reference for a generic neutral voice

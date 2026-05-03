@@ -1,0 +1,47 @@
+# Clip quality thresholds — loaded by packages/audio/quality.py
+# [HARD] Do not modify without human instruction. Changing these changes what audio reaches the model.
+schema_version: "1.0"
+
+target_sample_rate: 24000
+target_channels: 1
+
+duration:
+  ideal_min_sec: 2.0
+  ideal_max_sec: 8.0
+  hard_min_sec:  1.0
+  hard_max_sec:  12.0
+  reject_below_sec: 0.8
+  reject_above_sec: 15.0
+
+silence:
+  max_leading_ms:  150
+  max_trailing_ms: 200
+  reject_leading_ms:  300
+  reject_trailing_ms: 350
+
+transcript:
+  min_text_match_accept: 0.96
+  min_text_match_review: 0.85
+  min_asr_confidence_accept: 0.90
+  min_asr_confidence_review: 0.75
+
+audio:
+  min_snr_accept_db: 20
+  min_snr_review_db: 15
+  clipping_forbidden: true
+  echo_forbidden: true
+
+quality_score:
+  min_accept: 0.80
+  min_review: 0.65
+  weights:
+    text_match:  0.30
+    asr_confidence: 0.20
+    snr:         0.20
+    silence:     0.15
+    duration:    0.15
+
+synthetic:
+  max_mix_ratio: 0.25
+  require_reason_tag: true
+  forbid_synthetic_only_target_runs: true

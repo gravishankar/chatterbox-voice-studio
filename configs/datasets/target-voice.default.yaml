@@ -1,0 +1,27 @@
+# Default config for Pip target voice dataset
+dataset_name: pip_target_voice_v1
+input_dir: data/raw/target_voice/pip_v1
+output_manifest: data/processed/manifests/pip_target_voice_v1.jsonl
+
+speaker_id: pip_v1
+speaker_type: target_voice
+source_type: recorded
+source_name: pip_recording_sessions
+license_type: consented_private
+consent_verified: true  # [HARD] Must be true for target_voice
+
+target_sample_rate: 24000
+target_channels: 1
+
+split_strategy:
+  train: 0.80
+  val:   0.10
+  eval:  0.10
+  dedupe_by_normalized_transcript: true
+  prefer_session_aware_holdout: true
+
+tags:
+  - child_guide
+  - encouraging
+  - math
+  - sat_prep

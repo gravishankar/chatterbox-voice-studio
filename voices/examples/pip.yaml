@@ -1,0 +1,20 @@
+# Pip voice — Sparkitos guide character
+# Wondering, curious, Socratic — never answers its own questions
+# This is the production voice for sparkitos.ai
+# Fine-tuned on consented recordings — reference audio not included in OSS repo
+
+profile_id: pip_v1
+description: "Pip — the Sparkitos guide. Wondering, curious, warm. Ages 6-12."
+style_tags: [wondering, curious, warm, child_friendly, socratic]
+best_for: [children_learning, habit_building, socratic_dialogue]
+character: sparkitos_pip
+
+chatterbox:
+  emotion_exaggeration: 0.5
+  cfg_weight: 0.5
+  sample_rate: 24000
+
+# Reference audio not included — use your own or see docs/fine-tuning-guide.md
+# to build a character voice from scratch
+reference_audio: null
+notes: "See voices/examples/reference/README.md to add your own reference audio"

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Data — never commit raw audio or model weights
+data/raw/
+data/interim/
+data/processed/train/
+data/processed/val/
+data/processed/eval/
+artifacts/checkpoints/
+artifacts/samples/
+artifacts/logs/
+
+# Keep manifests and reports (small, text-based)
+!data/processed/manifests/
+!artifacts/reports/
+
+# Secrets
+.env
+*.key
+*.pem
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Editor
+.cursor/
+.vscode/
+*.swp
+
+# Jupyter
+.ipynb_checkpoints/
