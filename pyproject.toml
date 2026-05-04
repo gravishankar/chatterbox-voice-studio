@@ -47,6 +47,7 @@ cvs-prepare  = "packages.cli.prepare_dataset:main"
 cvs-train    = "packages.cli.train_voice:main"
 cvs-eval     = "packages.cli.eval_voice:main"
 cvs-export   = "packages.cli.export_voice:main"
+cvs-generate = "packages.cli.generate:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
