@@ -1,13 +1,13 @@
 [build-system]
 requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "chatterbox-voice-studio"
 version = "0.1.0"
 description = "Local-first voice fine-tuning studio for Apple Silicon — built for Chatterbox TTS"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 requires-python = ">=3.11"
 authors = [
   {name = "MindSpark LLC", email = "hello@mindspark.ai"}
@@ -47,6 +47,10 @@ cvs-prepare  = "packages.cli.prepare_dataset:main"
 cvs-train    = "packages.cli.train_voice:main"
 cvs-eval     = "packages.cli.eval_voice:main"
 cvs-export   = "packages.cli.export_voice:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["packages*", "apps*"]
 
 [tool.ruff]
 line-length = 100
