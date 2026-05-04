@@ -18,6 +18,68 @@ from packages.inference.chatterbox_runner import generate
 from packages.inference.voice_profile import VoiceProfile, load_profile
 
 
+def generate_single_for_ui(
+    text: str,
+    voice_path: str,
+    reference_audio: str | None = None,
+    emotion: float = 0.5
+) -> tuple[str, str]:
+    """
+    Thin wrapper for Gradio UI single generation.
+
+    Args:
+        text: Text to synthesize
+        voice_path: Path to voice profile YAML
+        reference_audio: Optional reference audio path (overrides profile)
+        emotion: Emotion exaggeration value
+
+    Returns:
+        Tuple of (output_path, info_string)
+    """
+    import time
+    from datetime import datetime
+
+    start_time = time.time()
+
+    # Build or load profile
+    if reference_audio:
+        # Zero-shot mode with reference
+        profile = VoiceProfile(
+            profile_id="ui_zero_shot",
+            description="UI zero-shot generation",
+            reference_audio=reference_audio,
+            emotion_exaggeration=emotion,
+            cfg_weight=0.5,
+            sample_rate=24000
+        )
+    else:
+        # Load profile from YAML
+        profile = load_profile(voice_path)
+        # Override emotion if specified
+        profile.emotion_exaggeration = emotion
+
+    # Generate output path with timestamp
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_path = f"output/studio_{timestamp}.wav"
+
+    # Ensure output directory exists
+    os.makedirs("output", exist_ok=True)
+
+    # Generate audio
+    result = generate(
+        text=text,
+        voice_profile=profile,
+        output_path=output_path
+    )
+
+    elapsed = time.time() - start_time
+
+    # Format info string
+    info_string = f"✓ {result.duration_sec:.1f}s audio on {result.device_used} in {elapsed:.1f}s"
+
+    return (output_path, info_string)
+
+
 def main():
     """Main entry point for cvs-generate CLI."""
     logging.basicConfig(
