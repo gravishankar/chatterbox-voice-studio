@@ -11,8 +11,10 @@ from unittest.mock import MagicMock, Mock, patch
 import torch
 import yaml
 
-# Create a fake chatterbox_tts module for testing
-sys.modules['chatterbox_tts'] = MagicMock()
+# Create fake chatterbox modules for testing
+sys.modules['chatterbox'] = MagicMock()
+sys.modules['chatterbox.tts'] = MagicMock()
+sys.modules['perth'] = MagicMock()
 
 from packages.inference.chatterbox_runner import generate
 from packages.inference.voice_profile import VoiceProfile, load_profile, validate_profile
@@ -87,7 +89,7 @@ class TestChatterboxRunner(unittest.TestCase):
             sample_rate=24000
         )
 
-    @patch('chatterbox_tts.ChatterboxTTS')
+    @patch('chatterbox.tts.ChatterboxTTS')
     @patch('packages.inference.chatterbox_runner.torchaudio.save')
     def test_generate_returns_result(self, mock_save, mock_tts_class):
         """Test that generate() returns a valid GenerationResult."""
@@ -116,7 +118,7 @@ class TestChatterboxRunner(unittest.TestCase):
             self.assertGreater(result.duration_sec, 0)
             self.assertEqual(result.line_id, "")
 
-    @patch('chatterbox_tts.ChatterboxTTS')
+    @patch('chatterbox.tts.ChatterboxTTS')
     @patch('packages.inference.chatterbox_runner.torchaudio.save')
     @patch('packages.inference.chatterbox_runner.resolve_device')
     def test_generate_uses_device_resolver(self, mock_resolve, mock_save, mock_tts_class):
@@ -144,7 +146,7 @@ class TestChatterboxRunner(unittest.TestCase):
             mock_resolve.assert_called_once()
             self.assertEqual(result.device_used, "mps")
 
-    @patch('chatterbox_tts.ChatterboxTTS')
+    @patch('chatterbox.tts.ChatterboxTTS')
     @patch('packages.inference.chatterbox_runner.torchaudio.save')
     def test_generate_no_reference(self, mock_save, mock_tts_class):
         """Test that generate() works when reference_audio is None."""
@@ -180,7 +182,7 @@ class TestChatterboxRunner(unittest.TestCase):
             self.assertEqual(call_kwargs['exaggeration'], 0.5)
             self.assertEqual(call_kwargs['cfg_weight'], 0.5)
 
-    @patch('chatterbox_tts.ChatterboxTTS')
+    @patch('chatterbox.tts.ChatterboxTTS')
     @patch('packages.inference.chatterbox_runner.torchaudio.save')
     def test_generate_creates_output_dir(self, mock_save, mock_tts_class):
         """Test that output directory is created if it doesn't exist."""
