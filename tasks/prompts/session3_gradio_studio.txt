@@ -1,0 +1,166 @@
+Implement apps/studio/app.py and apps/studio/pages/ only.
+
+You may edit ONLY these files:
+- apps/studio/app.py
+- apps/studio/pages/01_generate.py
+- apps/studio/pages/02_batch.py
+- apps/studio/pages/03_voices.py
+- apps/studio/ui_components/__init__.py
+- tests/unit/test_studio.py
+
+Read CLAUDE.md before starting. Follow all [HARD] rules.
+Prerequisites: packages/inference/ and packages/cli/generate.py must exist.
+Do not modify any packages/ files.
+
+Goal:
+A clean 3-tab Gradio studio at localhost:7860.
+Launch with: make studio
+
+[HARD] NEVER import torch, ChatterboxTTS, or any ML/training code in apps/studio/.
+       All generation calls go through packages.cli.generate functions only.
+       This keeps the UI independently testable.
+
+=== apps/studio/pages/01_generate.py ===
+
+Build a Gradio Blocks tab for single-line generation.
+
+def build_tab() -> gr.Blocks:
+
+Layout:
+  Row:
+    Column (scale=1):
+      text_input    = gr.Textbox(lines=4, label="Text to speak",
+                       placeholder="Enter text here...")
+      voice_dropdown = gr.Dropdown(label="Voice profile",
+                        choices=list_voice_profiles(),
+                        value="voices/examples/narrator.yaml")
+      ref_audio     = gr.Audio(label="Reference audio (optional)",
+                       type="filepath", sources=["upload"])
+      emotion_slider = gr.Slider(minimum=0.3, maximum=0.75, value=0.5,
+                        step=0.05, label="Expression (0.3=calm, 0.75=expressive)")
+      generate_btn  = gr.Button("Generate", variant="primary")
+
+    Column (scale=1):
+      audio_out     = gr.Audio(label="Generated audio", type="filepath")
+      info_box      = gr.Textbox(label="Generation info", interactive=False)
+      dl_btn        = gr.DownloadButton(label="Download WAV")
+
+On generate_btn click → call generate_single():
+  Import from packages.cli.generate import generate_single_for_ui
+  (you must add this thin wrapper function — see note below)
+  Return: (audio_path, info_string)
+  info_string format: "✓ {duration:.1f}s audio on {device} in {elapsed:.1f}s"
+
+Helper: list_voice_profiles() -> List[str]
+  Scan voices/ recursively for *.yaml files.
+  Return sorted list of relative paths.
+
+Note on generate_single_for_ui:
+  Add this function to packages/cli/generate.py:
+    def generate_single_for_ui(text, voice_path, reference_audio, emotion) -> tuple[str, str]:
+      Builds profile, calls chatterbox_runner.generate(), returns (output_path, info_str)
+      output_path: "output/studio_{timestamp}.wav"
+  This is the ONLY addition allowed to packages/cli/generate.py.
+
+=== apps/studio/pages/02_batch.py ===
+
+def build_tab() -> gr.Blocks:
+
+Layout:
+  json_input    = gr.Textbox(lines=10, label="Batch config JSON",
+                   value=load_example_batch_json())
+  voice_dropdown = gr.Dropdown(label="Voice profile override (optional)",
+                    choices=list_voice_profiles())
+  output_name   = gr.Textbox(label="Output folder", value="output/studio_batch/")
+  run_btn       = gr.Button("Run Batch", variant="primary")
+  progress_info = gr.Textbox(label="Progress", interactive=False)
+  results_table = gr.Dataframe(headers=["line_id", "duration_s", "status"])
+  dl_btn        = gr.DownloadButton(label="Download All (zip)")
+
+On run_btn click → call run_batch_for_ui():
+  Import from packages.inference.batch_generate
+  Parse JSON from json_input
+  Run batch, update progress_info with summary_report()
+  Populate results_table
+
+Helper: load_example_batch_json() -> str
+  Read scripts/batch_config_example.json and return as string.
+
+=== apps/studio/pages/03_voices.py ===
+
+def build_tab() -> gr.Blocks:
+
+Layout:
+  profile_list  = gr.Dropdown(label="Voice profiles",
+                   choices=list_voice_profiles())
+  profile_yaml  = gr.Code(label="Profile YAML", language="yaml",
+                   interactive=False)
+  test_text     = gr.Textbox(label="Test text",
+                   value="Hello. This is a test of this voice profile.")
+  test_btn      = gr.Button("Test this voice")
+  test_audio    = gr.Audio(label="Preview", type="filepath")
+  help_md       = gr.Markdown(load_voices_readme())
+
+On profile_list change → load and display YAML content
+On test_btn click → generate with selected profile and test_text
+
+Helper: load_voices_readme() -> str
+  Read voices/README.md and return as string.
+
+=== apps/studio/app.py ===
+
+from apps.studio.pages import generate as gen_page
+from apps.studio.pages import batch as batch_page
+from apps.studio.pages import voices as voices_page
+import gradio as gr
+
+demo = gr.TabbedInterface(
+    interface_list=[
+        gen_page.build_tab(),
+        batch_page.build_tab(),
+        voices_page.build_tab(),
+    ],
+    tab_names=["Generate", "Batch", "Voices"],
+    title="Chatterbox Voice Studio",
+)
+
+if __name__ == "__main__":
+    import argparse, os
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=int(os.getenv("STUDIO_PORT", 7860)))
+    parser.add_argument("--share", action="store_true", default=False)
+    args = parser.parse_args()
+    demo.launch(server_port=args.port, share=args.share)
+
+=== tests/unit/test_studio.py ===
+
+Test cases (use gr.Blocks.test() or mock generation calls):
+- test_generate_tab_builds: gen_page.build_tab() returns gr.Blocks without error
+- test_batch_tab_builds: batch_page.build_tab() returns gr.Blocks without error
+- test_voices_tab_builds: voices_page.build_tab() returns gr.Blocks without error
+- test_list_voice_profiles_finds_examples: returns narrator.yaml and guide.yaml
+- test_load_example_batch_json_valid: returns parseable JSON string
+- test_load_voices_readme_nonempty: returns non-empty string
+
+=== Acceptance criteria ===
+- All 6 tests pass: pytest tests/unit/test_studio.py -v
+- make studio launches without error
+- All three tabs visible at localhost:7860
+- Generate tab: submit "Hello world" with narrator profile → audio plays
+- Voices tab: shows narrator.yaml, guide.yaml, pip.yaml in dropdown
+- No torch/ChatterboxTTS imports anywhere in apps/studio/
+- No files outside stated scope modified (except the one generate_single_for_ui addition)
+
+Non-goals:
+- No training tab (Track 2, separate session)
+- No authentication or user accounts
+- No cloud upload or sharing
+- No Sparkitos platform features
+- No pipeline_manifest checks
+
+Escalation triggers:
+- If Gradio API for TabbedInterface differs, report actual API and ask
+- If generate_single_for_ui needs more than a thin wrapper, ask before
+  making deeper changes to packages/cli/generate.py
+- If any file outside stated scope needs changes beyond the one noted
+  addition, stop and ask

@@ -1,0 +1,105 @@
+Implement packages/inference/chatterbox_runner.py and
+packages/inference/voice_profile.py only.
+
+You may edit ONLY these files:
+- packages/inference/chatterbox_runner.py
+- packages/inference/voice_profile.py
+- packages/shared/types.py  (add GenerationResult if not present)
+- tests/unit/test_inference.py
+
+Read CLAUDE.md before starting. Follow all [HARD] rules.
+
+Goal:
+Generate a WAV file from text + voice profile using Chatterbox TTS on MPS.
+
+=== voice_profile.py ===
+
+VoiceProfile dataclass with fields:
+  profile_id: str
+  description: str
+  reference_audio: str | None
+  emotion_exaggeration: float = 0.5
+  cfg_weight: float = 0.5
+  sample_rate: int = 24000
+  character_id: str | None = None
+
+Functions:
+- load_profile(yaml_path: str) -> VoiceProfile
+  Load from YAML. Validate reference_audio exists if not None.
+  Raise FileNotFoundError if reference_audio path does not exist.
+- validate_profile(profile: VoiceProfile) -> None
+  Check emotion_exaggeration in [0.1, 0.80].
+  [HARD] Raise ValueError if emotion_exaggeration > 0.75 with message:
+  "emotion_exaggeration {value} exceeds safe limit 0.75 — human approval required"
+
+=== chatterbox_runner.py ===
+
+Functions:
+- generate(
+    text: str,
+    voice_profile: VoiceProfile,
+    output_path: str,
+    device: str | None = None
+  ) -> GenerationResult
+
+  Steps:
+  1. Resolve device via packages.training.device.resolve_device()
+     unless device is explicitly passed
+  2. Load ChatterboxTTS.from_pretrained(device=device)
+  3. If voice_profile.reference_audio is not None:
+       wav = model.generate(text,
+                            audio_prompt_path=profile.reference_audio,
+                            exaggeration=profile.emotion_exaggeration,
+                            cfg_weight=profile.cfg_weight)
+     Else:
+       wav = model.generate(text,
+                            exaggeration=profile.emotion_exaggeration,
+                            cfg_weight=profile.cfg_weight)
+  4. Save via torchaudio.save(output_path, wav, model.sr)
+  5. Return GenerationResult with line_id="", audio_path, duration_sec, device_used
+
+  Logging (INFO level):
+  - "Device: {device} | Profile: {profile_id} | chars: {len(text)}"
+  - "Generated: {output_path} | duration: {duration:.2f}s | time: {elapsed:.1f}s"
+
+CLI entry point (at bottom of file):
+  if __name__ == "__main__":
+    argparse with: --voice (yaml path), --text, --output, --device (optional)
+    Creates output directory if it does not exist.
+    Prints: "✓ Generated: {output_path} ({duration:.2f}s audio)"
+
+=== tests/unit/test_inference.py ===
+
+Use unittest.mock to patch ChatterboxTTS — tests must run without
+the real model loaded. Import path to patch:
+  packages.inference.chatterbox_runner.ChatterboxTTS
+
+Test cases:
+- test_load_valid_profile: loads voices/examples/narrator.yaml successfully
+- test_profile_emotion_hard_limit: raises ValueError for exaggeration > 0.75
+- test_profile_missing_reference: raises FileNotFoundError when
+  reference_audio path does not exist
+- test_generate_returns_result: mock model returns tensor, verify
+  GenerationResult has audio_path, duration_sec, device_used set
+- test_generate_uses_device_resolver: verify resolve_device() called
+  when no device arg passed
+- test_generate_no_reference: works correctly when reference_audio is None
+- test_generate_creates_output_dir: output directory created if missing
+
+=== Acceptance criteria ===
+- All 7 tests pass: pytest tests/unit/test_inference.py -v
+- No files outside stated scope modified
+- No hardcoded paths, device strings, or magic numbers
+- CLI help works: python -m packages.inference.chatterbox_runner --help
+
+Non-goals:
+- No batch generation
+- No Gradio UI
+- No training code
+- No pipeline_manifest checks
+
+Escalation triggers (stop and report, do not guess):
+- If ChatterboxTTS API differs from what is described here, report
+  the actual API and ask before proceeding
+- If MPS import throws unexpected error, document it, do not swallow it
+- If any file outside scope needs changing to make this work, stop and ask

@@ -1,0 +1,120 @@
+Implement packages/inference/batch_generate.py and
+packages/cli/generate.py only.
+
+You may edit ONLY these files:
+- packages/inference/batch_generate.py
+- packages/cli/generate.py
+- tests/unit/test_batch_generate.py
+
+Read CLAUDE.md before starting. Follow all [HARD] rules.
+Prerequisite: packages/inference/chatterbox_runner.py must already exist.
+Do not modify chatterbox_runner.py or voice_profile.py.
+
+Goal:
+1. batch_generate.py — process a JSON script → one WAV per line_id
+2. packages/cli/generate.py — becomes the cvs-generate entry point
+
+=== batch_generate.py ===
+
+Dataclasses:
+
+BatchLine:
+  line_id: str
+  text: str
+  emotion_exaggeration: float | None = None
+  cfg_weight: float | None = None
+
+BatchConfig:
+  voice_profile_path: str
+  output_dir: str
+  lines: List[BatchLine]
+
+Functions:
+- load_batch_config(json_path: str) -> BatchConfig
+  Parse JSON. Validate: lines not empty, voice_profile_path exists.
+  Raise ValueError with clear message on any missing required field.
+
+- run_batch(
+    config: BatchConfig,
+    device: str | None = None
+  ) -> List[GenerationResult]
+  
+  For each line:
+    1. Load base VoiceProfile from config.voice_profile_path
+    2. Apply per-line overrides if emotion_exaggeration or cfg_weight set
+    3. Call chatterbox_runner.generate() with output {output_dir}/{line_id}.wav
+    4. Log progress: "[{i}/{total}] {line_id} ..."
+    5. If single line fails: log error, add to results with error field, CONTINUE
+       Do not abort the whole batch for one failure.
+  
+  Create output_dir with mkdir -p before starting.
+  Return List[GenerationResult].
+
+- summary_report(results: List[GenerationResult]) -> str
+  Returns string like:
+  "✓ 10/10 generated | 42.3s audio | 38.1s elapsed"
+  or with failures:
+  "⚠ 9/10 generated (1 failed) | 38.7s audio | 35.2s elapsed"
+
+=== packages/cli/generate.py ===
+
+This is the cvs-generate CLI entry point (already wired in pyproject.toml).
+
+argparse interface:
+
+Mode A — single generation:
+  cvs-generate --text "Hello world" --voice voices/examples/narrator.yaml --output out.wav
+
+Mode B — batch from JSON:
+  cvs-generate --batch scripts/batch_config_example.json --output output/batch/
+
+Mode C — zero-shot with reference audio (no profile YAML needed):
+  cvs-generate --text "Hello" --reference path/to/sample.wav --output out.wav
+
+Logic:
+- Mode C: build inline VoiceProfile with defaults, set reference_audio
+- Mode A: load profile, call chatterbox_runner.generate(), print result
+- Mode B: load batch config, override output_dir from --output if provided,
+          call run_batch(), show tqdm progress bar, print summary_report()
+- All modes: create output directory if missing
+
+def main() at bottom — this is the entry point for pyproject.toml scripts.
+
+Terminal output:
+  Single: "✓ Generated: out.wav (3.2s audio, 2.8s elapsed)"
+  Batch:  tqdm bar per line, then summary_report() on completion
+
+=== tests/unit/test_batch_generate.py ===
+
+Mock chatterbox_runner.generate — do not call real model.
+
+Test cases:
+- test_load_valid_config: loads scripts/batch_config_example.json correctly
+- test_load_missing_profile_raises: raises ValueError if voice_profile_path missing
+- test_load_empty_lines_raises: raises ValueError if lines is empty
+- test_run_batch_all_succeed: mock runner, verify correct number of results
+- test_run_batch_one_fails_continues: one line raises exception,
+  remaining lines still processed, result count == total
+- test_per_line_emotion_override: verify override applied, base profile unchanged
+- test_summary_report_all_pass: correct format with no failures
+- test_summary_report_with_failures: correct format with failure count
+- test_output_dir_created: output_dir created if it does not exist
+
+=== Acceptance criteria ===
+- All 9 tests pass: pytest tests/unit/test_batch_generate.py -v
+- No files outside stated scope modified
+- CLI help works: python -m packages.cli.generate --help
+- Batch example dry-runs cleanly with mock:
+  python -m packages.cli.generate --batch scripts/batch_config_example.json --output /tmp/cvs_test/
+
+Non-goals:
+- No Gradio UI
+- No fine-tuning or training code
+- No dataset management
+- No pipeline_manifest checks
+- Do not modify chatterbox_runner.py
+
+Escalation triggers:
+- If GenerationResult from session 1 is missing a needed field, report it
+  and ask — do not add fields to GenerationResult without asking first
+- If any file outside scope needs changing, stop and ask
