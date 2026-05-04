@@ -243,3 +243,33 @@ Two-track structure must be preserved:
   Track 1 (Quick Start): inference + voice profiles + Gradio studio
   Track 2 (Advanced): dataset prep + fine-tuning + evaluation
 Track 1 must be independently useful without Track 2.
+## Apple Silicon MPS — Confirmed Working Config (from session1 gate test)
+
+CONFIRMED on M4 Max 128GB · May 2026 · commit 17bc83d
+
+### Correct Chatterbox import [HARD]
+  from chatterbox.tts import ChatterboxTTS
+  NOT: from chatterbox_tts import ChatterboxTTS
+  NOT: from chatterbox import ChatterboxTTS
+
+### Watermarker monkeypatch [HARD — must apply before every model load]
+  Call _patch_watermarker() from packages/inference/chatterbox_runner.py
+  BEFORE ChatterboxTTS.from_pretrained().
+  This function is already in chatterbox_runner.py — do not remove it.
+  Do not move it after the model load. Order matters.
+
+  What it does: replaces PerthImplicitWatermarker with DummyWatermarker
+  when running on MPS. The watermarker fails on Apple Silicon.
+  Audio quality is unaffected — the watermarker is a passthrough.
+
+### Confirmed performance baseline
+  Device: mps | Chip: M4 Max | RAM: 128GB
+  Model load: ~13s (first call only)
+  Generation: ~5s for 5.2s audio (~20 iter/s)
+  Output: 24000 Hz WAV, clean, no artifacts
+
+### What NOT to do [HARD]
+  Never remove _patch_watermarker() from chatterbox_runner.py
+  Never move the patch call to after from_pretrained()
+  Never change the import from chatterbox.tts to anything else
+  Never add PYTORCH_MPS_HIGH_WATERMARK_RATIO without testing — not needed

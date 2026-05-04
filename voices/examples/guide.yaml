@@ -1,15 +1,15 @@
-# Guide voice — warm, encouraging, child-friendly
-# Best for: edtech, tutorials, onboarding, instructional content
-# Zero-shot: no fine-tuning required
+# Guide voice — warm, encouraging, learner-friendly  
+# Best for: edtech, tutorials, onboarding, children's content
+# Zero-shot mode: works WITHOUT reference audio (reference_audio: null)
 
 profile_id: guide_warm_v1
-description: "Warm, encouraging guide voice. Friendly and clear for learners."
+description: "Warm, encouraging guide. Friendly and clear for learners."
 style_tags: [warm, encouraging, friendly, clear]
 best_for: [edtech, tutorials, onboarding, children, elearning]
 
 chatterbox:
-  emotion_exaggeration: 0.55  # warm but not theatrical
+  emotion_exaggeration: 0.55
   cfg_weight: 0.5
   sample_rate: 24000
 
-reference_audio: voices/examples/reference/guide_sample.wav
+reference_audio: null
