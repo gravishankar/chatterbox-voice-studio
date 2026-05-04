@@ -1,5 +1,5 @@
 {
-  "voice_profile": "voices/examples/guide.yaml",
+  "voice_profile_path": "voices/examples/guide.yaml",
   "output_dir": "output/batch_example/",
   "lines": [
     {
