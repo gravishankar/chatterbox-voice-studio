@@ -39,17 +39,16 @@ That's it. No account and No API key. Audio is on your machine.
 ## What's inside
 
 ```
-Track 1 — Quick Start (everyone)
-  voices/examples/     3 ready-to-use voice profiles
-  cvs-generate         CLI: text → WAV in one command
-  cvs-batch            CLI: JSON script → folder of WAVs
-  apps/studio/         Gradio UI (optional, Apple Silicon optimized)
+What's available now (v0.1.0)
+- `cvs-generate` CLI — single line, batch, zero-shot
+- Voice profiles — narrator, guide, pip (zero-shot, no training needed)  
+- Gradio studio UI — Generate, Batch, Voices tabs
+- Apple Silicon MPS with confirmed watermarker fix
 
-Track 2 — Advanced (custom voice fine-tuning)
-  packages/datasets/   Dataset prep and manifest pipeline
-  packages/training/   Adapter fine-tuning on MPS/CUDA/CPU
-  packages/evaluation/ Checkpoint evaluation and A/B review
-  docs/fine-tuning-guide.md
+coming soon in v0.2.0 Advanced (custom voice fine-tuning)
+- Custom voice fine-tuning on Apple Silicon MPS
+- Dataset preparation pipeline
+- Checkpoint evaluation and A/B review
 ```
 
 ---
@@ -80,13 +79,12 @@ Device is auto-detected. No configuration needed.
 ## Batch generation (for content pipelines)
 
 ```bash
-# Input: JSON with lines
+# Input: JSON with lines (voice profile specified inside)
 cat scripts/batch_config_example.json
 
-# Run batch
-cvs-batch \
-  --input scripts/batch_config_example.json \
-  --voice voices/examples/guide.yaml \
+# Run batch generation
+cvs-generate \
+  --batch scripts/batch_config_example.json \
   --output output/batch/
 
 # Output: one WAV per line_id
