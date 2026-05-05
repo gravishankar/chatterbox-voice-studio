@@ -1,26 +1,18 @@
 # Chatterbox Voice Studio
 
-**Generate high-quality TTS audio locally. No API keys. No ElevenLabs bill. No data leaving your machine.**
+**Generate high-quality TTS audio locally. No API keys. No data leaving your machine.**
 
 Optimized for Apple Silicon (M1–M4). Works anywhere PyTorch runs.
 
 Built on [Chatterbox TTS](https://github.com/resemble-ai/chatterbox) by Resemble AI.
-Created by [MindSpark LLC](https://mindspark.ai) for [Sparkitos](https://sparkitos.ai) — a children's learning platform.
-
----
-
-## Why this exists
-
-ElevenLabs Creator plan: **$22/month** for 100k characters.  
-A single children's educational platform generating 52 weeks × daily audio = millions of characters/year.  
-This studio: **$0/month**, runs on your laptop, sounds just as good.
+Created by MindSpark LLC for Sparkitos (coming soon) — a children's learning platform.
 
 ---
 
 ## Quickstart — 5 minutes
 
 ```bash
-git clone https://github.com/mindspark-llc/chatterbox-voice-studio
+git clone https://github.com/gravishankar/chatterbox-voice-studio
 cd chatterbox-voice-studio
 bash scripts/bootstrap.sh        # installs deps, verifies device
 ```
@@ -40,7 +32,7 @@ cvs-generate \
   --output output/custom.wav
 ```
 
-That's it. No account. No API key. Audio is on your machine.
+That's it. No account and No API key. Audio is on your machine.
 
 ---
 
@@ -102,7 +94,7 @@ cvs-batch \
 
 ---
 
-## Advanced: Fine-tune your own voice
+## Advanced: Fine-tune your own voice (coming soon)
 
 See [docs/fine-tuning-guide.md](docs/fine-tuning-guide.md).
 
@@ -149,10 +141,8 @@ MIT — use it, fork it, build on it.
 
 ---
 
-## Built with this
+## Built with this (coming soon)
 
 **Sparkitos** — a habit-based Socratic learning platform for children ages 6–12.  
 Pip's voice (the guide character) is generated entirely with this studio on an M4 Max MacBook Pro.  
-Zero ElevenLabs. Zero API costs. Full creative control.
-
-[sparkitos.ai](https://sparkitos.ai) · [MindSpark LLC](https://mindspark.ai)
+Zero API costs. Full creative control.
